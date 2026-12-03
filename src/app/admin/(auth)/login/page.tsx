@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getCurrentAdmin } from "@/lib/auth";
+import { prisma } from "@/lib/db";
 import { redirect } from "next/navigation";
 import { LoginForm } from "@/components/admin/LoginForm";
 
@@ -13,6 +14,9 @@ export default async function AdminLoginPage({
   await connection();
   const admin = await getCurrentAdmin();
   if (admin) redirect("/admin");
+
+  const count = await prisma.adminUser.count();
+  if (count === 0) redirect("/admin/setup");
 
   const { changed } = await searchParams;
 

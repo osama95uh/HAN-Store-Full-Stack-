@@ -37,11 +37,17 @@ export async function createAdminSession(adminId: string): Promise<void> {
     data: { tokenHash, adminId, expiresAt, ip: meta.ip, userAgent: meta.userAgent },
   });
 
+  const headerStore = await headers();
+  const proto = headerStore.get("x-forwarded-proto");
+  const origin = headerStore.get("origin");
+  const isHttps =
+    proto === "https" || (origin ? origin.startsWith("https://") : false);
+
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    sameSite: isHttps ? "none" : "lax",
+    secure: isHttps,
     path: "/",
     expires: expiresAt,
   });

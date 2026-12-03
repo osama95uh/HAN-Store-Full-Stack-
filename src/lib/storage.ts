@@ -74,6 +74,13 @@ export async function uploadProductImage(file: File): Promise<string> {
     throw new StorageError("JPG, PNG, WEBP, GIF বা AVIF ছবি দিন");
   }
 
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+  const secret = process.env.SUPABASE_SECRET_KEY;
+  if (!url || !secret) {
+    const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+    return `data:${file.type};base64,${base64}`;
+  }
+
   await ensureBucket();
 
   const supabase = getClient();

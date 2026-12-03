@@ -7,10 +7,26 @@ import { normalizePhone } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
+  const requestHost =
+    request.headers.get("x-forwarded-host") ||
+    request.headers.get("host") ||
+    new URL(request.url).host;
   const allowedOrigin = process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin;
 
-  if (origin && origin !== new URL(request.url).origin && origin !== allowedOrigin) {
-    return NextResponse.json({ error: "অনুমোদিত origin নয়" }, { status: 403 });
+  if (origin) {
+    let originHost = "";
+    try {
+      originHost = new URL(origin).host;
+    } catch {
+      originHost = "";
+    }
+    if (
+      origin !== new URL(request.url).origin &&
+      origin !== allowedOrigin &&
+      originHost !== requestHost
+    ) {
+      return NextResponse.json({ error: "অনুমোদিত origin নয়" }, { status: 403 });
+    }
   }
 
   const forwarded = request.headers.get("x-forwarded-for");

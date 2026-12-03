@@ -39,6 +39,31 @@ export const metadata: Metadata = {
   title: "H&N — Hook & Needles | Handmade Crochet & Knitwear",
   description:
     "Woven with Care, Crafted with Love. Explore curated handmade crochet sweaters, mufflers, beanies, shawls, and organic yarn.",
+  icons: {
+    icon: [
+      { url: "/assets/aistudio/favicon-32x32_182c2e6c.png", sizes: "32x32", type: "image/png" },
+      { url: "/assets/aistudio/favicon-16x16_f597346a.png", sizes: "16x16", type: "image/png" },
+      {
+        url: "/assets/aistudio/android-chrome-192x192_96328012.png",
+        sizes: "192x192",
+        type: "image/png",
+      },
+      {
+        url: "/assets/aistudio/android-chrome-512x512_495821de.png",
+        sizes: "512x512",
+        type: "image/png",
+      },
+    ],
+    shortcut: "/assets/aistudio/favicon-32x32_182c2e6c.png",
+    apple: [
+      {
+        url: "/assets/aistudio/apple-touch-icon_f88476fd.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ],
+  },
+  manifest: "/assets/aistudio/site_7a9e07ce.webmanifest",
 };
 
 export default function RootLayout({

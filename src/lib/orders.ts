@@ -3,7 +3,6 @@ import { prisma } from "./db";
 import { getSettings } from "./settings";
 import { normalizePhone, orderInputSchema } from "./validation";
 import { DHAKA_TIMEZONE } from "./format";
-import { cacheLife, cacheTag, revalidateTag } from "next/cache";
 
 export class OrderError extends Error {
   code: string;
@@ -309,8 +308,6 @@ function dhakaDateKey(date: Date): string {
 }
 
 export async function getDashboardStats() {
-  cacheTag("dashboard-stats");
-  // cacheLife removed - relying on revalidateTag in layout (removed) + Next.js caching
   const today = startOfTodayDhaka();
   const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
   const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
