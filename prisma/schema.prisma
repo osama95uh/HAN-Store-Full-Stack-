@@ -1,0 +1,202 @@
+// Prisma schema for H&N — Hook & Needles
+// Database: Supabase Postgres
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AdminRole {
+  OWNER
+  STAFF
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  BKASH
+  NAGAD
+  CARD
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  REFUNDED
+}
+
+enum DeliveryArea {
+  INSIDE_DHAKA
+  OUTSIDE_DHAKA
+}
+
+model AdminUser {
+  id           String         @id @default(cuid())
+  name         String
+  email        String         @unique
+  passwordHash String
+  role         AdminRole      @default(STAFF)
+  isActive     Boolean        @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  sessions     AdminSession[]
+  auditLogs    AuditLog[]
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  ip        String?
+  userAgent String?
+  createdAt DateTime  @default(now())
+
+  @@index([adminId])
+  @@index([expiresAt])
+  @@map("admin_sessions")
+}
+
+model Product {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  name            String
+  subtitle        String      @default("")
+  category        String
+  collectionGroup String
+  priceBDT        Int
+  priceUSD        Int
+  badge           String?
+  rating          Float       @default(5)
+  reviewsCount    Int         @default(0)
+  image           String
+  gallery         String[]    @default([])
+  colors          Json        @default("[]")
+  sizes           String[]    @default([])
+  description     String      @default("")
+  featured        Boolean     @default(false)
+  isActive        Boolean     @default(true)
+  stock           Int         @default(0)
+  lowStockAt      Int         @default(3)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  orderItems      OrderItem[]
+
+  @@index([category])
+  @@index([collectionGroup])
+  @@index([isActive])
+  @@map("products")
+}
+
+model Order {
+  id             String        @id @default(cuid())
+  orderNumber    String        @unique
+  customerName   String
+  phone          String
+  email          String?
+  address        String
+  area           DeliveryArea  @default(INSIDE_DHAKA)
+  notes          String?
+  adminNote      String?
+  paymentMethod  PaymentMethod @default(COD)
+  paymentStatus  PaymentStatus @default(UNPAID)
+  paymentRef     String?
+  status         OrderStatus   @default(PENDING)
+  subtotalBDT    Int
+  discountBDT    Int           @default(0)
+  shippingBDT    Int           @default(0)
+  totalBDT       Int
+  telegramSentAt DateTime?
+  telegramError  String?
+  customerId     String?
+  customer       Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([status])
+  @@index([phone])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name         String
+  image        String?
+  size         String
+  color        String
+  quantity     Int
+  unitPriceBDT Int
+  lineTotalBDT Int
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Customer {
+  id            String    @id @default(cuid())
+  phone         String    @unique
+  name          String
+  email         String?
+  address       String?
+  district      String?
+  totalOrders   Int       @default(0)
+  totalSpentBDT Int       @default(0)
+  lastOrderAt   DateTime?
+  orders        Order[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@map("customers")
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model Counter {
+  id    String @id
+  value Int    @default(0)
+
+  @@map("counters")
+}
+
+model AuditLog {
+  id        String     @id @default(cuid())
+  adminId   String?
+  admin     AdminUser? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String?
+  entityId  String?
+  meta      Json?
+  createdAt DateTime   @default(now())
+
+  @@index([createdAt])
+  @@map("audit_logs")
+}

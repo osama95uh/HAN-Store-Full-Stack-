@@ -1,0 +1,33 @@
+"use client";
+
+import React from "react";
+
+export function ConfirmSubmit({
+  children,
+  message,
+  className,
+}: {
+  children: React.ReactNode;
+  message: string;
+  className?: string;
+}) {
+  return (
+    <button
+      type="submit"
+      className={className}
+      onClick={(event) => {
+        if (!window.confirm(message)) event.preventDefault();
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function PrintButton({ className }: { className?: string }) {
+  return (
+    <button type="button" onClick={() => window.print()} className={className}>
+      Print Invoice
+    </button>
+  );
+}
