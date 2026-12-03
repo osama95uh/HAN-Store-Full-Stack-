@@ -315,7 +315,8 @@ export async function getDashboardStats() {
   const [
     todayOrders,
     pendingOrders,
-    revenueTodayAndTotal, // {revenueToday, revenueTotal}
+    revenueTodayAgg,
+    revenueTotalAgg,
     totalOrders,
     totalProducts,
     totalCustomers,
@@ -327,7 +328,10 @@ export async function getDashboardStats() {
     prisma.order.count({ where: { createdAt: { gte: today } } }),
     prisma.order.count({ where: { status: "PENDING" } }),
     prisma.order.aggregate({
-      // Combined: revenue today (not cancelled) + revenue total (not cancelled)
+      where: { createdAt: { gte: today }, status: { not: "CANCELLED" } },
+      _sum: { totalBDT: true },
+    }),
+    prisma.order.aggregate({
       where: { status: { not: "CANCELLED" } },
       _sum: { totalBDT: true },
     }),
@@ -353,14 +357,8 @@ export async function getDashboardStats() {
     }),
   ]);
 
-  // Destructure combined revenue
-  const { _sum: { totalBDT: revenueTotal } } = revenueTodayAndTotal || {};
-  // Derive revenueToday from the combined aggregate: revenue today is orders created today
-  // that are not cancelled. We compute it separately for accuracy.
-  const revenueToday = await prisma.order.aggregate({
-    where: { createdAt: { gte: today }, status: { not: "CANCELLED" } },
-    _sum: { totalBDT: true },
-  }).then(r => r._sum.totalBDT || 0);
+  const revenueToday = revenueTodayAgg._sum.totalBDT || 0;
+  const revenueTotal = revenueTotalAgg._sum.totalBDT;
 
   const lowStock = lowStockProducts
     .filter((product) => product.stock <= product.lowStockAt)

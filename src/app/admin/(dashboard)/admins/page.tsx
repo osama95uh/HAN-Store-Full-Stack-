@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireOwner } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
 import { PageHeader } from "@/components/admin/DashboardBits";
-import { ConfirmSubmit } from "@/components/admin/ButtonBits";
+import { ConfirmSubmit, SubmitButton } from "@/components/admin/ButtonBits";
 import { CreateAdminForm } from "@/components/admin/CreateAdminForm";
 import {
   changeAdminRoleAction,
@@ -129,20 +129,20 @@ export default async function AdminUsersPage({
                         name="role"
                         value={admin.role === "OWNER" ? "STAFF" : "OWNER"}
                       />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Saving..."
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD0BF] px-3 py-1.5 text-[11px] font-medium text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
                       >
                         <UserCog className="h-3 w-3" />
                         Make {admin.role === "OWNER" ? "Staff" : "Owner"}
-                      </button>
+                      </SubmitButton>
                     </form>
 
                     <form action={toggleAdminAction}>
                       <input type="hidden" name="id" value={admin.id} />
                       <input type="hidden" name="next" value={admin.isActive ? "false" : "true"} />
-                      <button
-                        type="submit"
+                      <SubmitButton
+                        pendingText="Updating..."
                         className="inline-flex items-center gap-1.5 rounded-full border border-[#DDD0BF] px-3 py-1.5 text-[11px] font-medium text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
                       >
                         {admin.isActive ? (
@@ -154,7 +154,7 @@ export default async function AdminUsersPage({
                             <ShieldCheck className="h-3 w-3" /> Enable
                           </>
                         )}
-                      </button>
+                      </SubmitButton>
                     </form>
 
                     <form action={deleteAdminAction}>
@@ -186,12 +186,12 @@ export default async function AdminUsersPage({
                         className="w-full rounded-lg border border-[#DDD0BF] bg-white/70 py-1.5 pl-8 pr-3 text-[11px] text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none"
                       />
                     </div>
-                    <button
-                      type="submit"
+                    <SubmitButton
+                      pendingText="Resetting..."
                       className="rounded-full bg-[#2C221E] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#3D2B1F]"
                     >
                       Reset password
-                    </button>
+                    </SubmitButton>
                   </form>
                 )}
               </div>

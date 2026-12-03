@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { revalidatePath, updateTag } from "next/cache";
 import { recordAudit, requireAdmin } from "@/lib/auth";
 import { settingsSchema } from "@/lib/validation";
@@ -42,14 +43,20 @@ export async function saveSettingsAction(
 
   try {
     await saveSettings(parsed.data);
-    await recordAudit(admin.id, "UPDATE_SETTINGS", "setting", "store");
+  } catch (error) {
+    console.error("[saveSettings]", error);
+    return { error: "সেটিংস সেভ করা যায়নি। আবার চেষ্টা করুন।" };
+  }
+
+  after(() => recordAudit(admin.id, "UPDATE_SETTINGS", "setting", "store"));
+
+  try {
     updateTag("settings");
     revalidatePath("/admin/settings");
     revalidatePath("/");
     revalidatePath("/checkout");
   } catch (error) {
-    console.error("[saveSettings]", error);
-    return { error: "সেটিংস সেভ করা যায়নি। আবার চেষ্টা করুন।" };
+    console.warn("[saveSettings] cache revalidation warning:", error);
   }
 
   return { success: "সেটিংস সেভ হয়েছে।" };

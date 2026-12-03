@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { recordAudit, requireOwner } from "@/lib/auth";
@@ -45,10 +46,12 @@ export async function createAdminAction(
     },
   });
 
-  await recordAudit(owner.id, "CREATE_ADMIN", "admin", admin.id, {
-    email,
-    role: parsed.data.role,
-  });
+  after(() =>
+    recordAudit(owner.id, "CREATE_ADMIN", "admin", admin.id, {
+      email,
+      role: parsed.data.role,
+    })
+  );
 
   revalidatePath("/admin/admins");
   redirect("/admin/admins?created=1");
@@ -78,7 +81,7 @@ export async function toggleAdminAction(formData: FormData): Promise<void> {
     await prisma.adminSession.deleteMany({ where: { adminId: id } });
   }
 
-  await recordAudit(owner.id, next ? "ENABLE_ADMIN" : "DISABLE_ADMIN", "admin", id);
+  after(() => recordAudit(owner.id, next ? "ENABLE_ADMIN" : "DISABLE_ADMIN", "admin", id));
   revalidatePath("/admin/admins");
   redirect("/admin/admins");
 }
@@ -100,7 +103,7 @@ export async function changeAdminRoleAction(formData: FormData): Promise<void> {
   }
 
   await prisma.adminUser.update({ where: { id }, data: { role: role as "OWNER" | "STAFF" } });
-  await recordAudit(owner.id, "CHANGE_ADMIN_ROLE", "admin", id, { role });
+  after(() => recordAudit(owner.id, "CHANGE_ADMIN_ROLE", "admin", id, { role }));
   revalidatePath("/admin/admins");
   redirect("/admin/admins");
 }
@@ -118,7 +121,7 @@ export async function resetAdminPasswordAction(formData: FormData): Promise<void
     data: { passwordHash: hashPassword(password) },
   });
   await prisma.adminSession.deleteMany({ where: { adminId: id } });
-  await recordAudit(owner.id, "RESET_ADMIN_PASSWORD", "admin", id);
+  after(() => recordAudit(owner.id, "RESET_ADMIN_PASSWORD", "admin", id));
   revalidatePath("/admin/admins");
   redirect("/admin/admins?reset=1");
 }
@@ -138,7 +141,7 @@ export async function deleteAdminAction(formData: FormData): Promise<void> {
   }
 
   await prisma.adminUser.delete({ where: { id } });
-  await recordAudit(owner.id, "DELETE_ADMIN", "admin", id, { email: target.email });
+  after(() => recordAudit(owner.id, "DELETE_ADMIN", "admin", id, { email: target.email }));
   revalidatePath("/admin/admins");
   redirect("/admin/admins?deleted=1");
 }

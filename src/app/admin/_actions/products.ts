@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath, updateTag } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -24,11 +25,15 @@ function parseColors(raw: string): { name: string; hex: string }[] {
 }
 
 function revalidateProducts(slug?: string) {
-  updateTag("products");
-  revalidatePath("/shop");
-  revalidatePath("/collections");
-  revalidatePath("/admin/products");
-  if (slug) revalidatePath(`/shop/${slug}`);
+  try {
+    updateTag("products");
+    revalidatePath("/shop");
+    revalidatePath("/collections");
+    revalidatePath("/admin/products");
+    if (slug) revalidatePath(`/shop/${slug}`);
+  } catch (error) {
+    console.warn("[revalidateProducts] warning:", error);
+  }
 }
 
 async function readForm(formData: FormData) {
@@ -120,9 +125,11 @@ export async function createProductAction(
     }
 
     const product = await prisma.product.create({ data: result.data });
-    await recordAudit(admin.id, "CREATE_PRODUCT", "product", product.id, {
-      name: product.name,
-    });
+    after(() =>
+      recordAudit(admin.id, "CREATE_PRODUCT", "product", product.id, {
+        name: product.name,
+      })
+    );
     revalidateProducts(product.slug);
   } catch (error) {
     if (error instanceof StorageError) return { error: error.message };
@@ -158,9 +165,11 @@ export async function updateProductAction(
       data: { ...result.data, image },
     });
 
-    await recordAudit(admin.id, "UPDATE_PRODUCT", "product", id, {
-      name: result.data.name,
-    });
+    after(() =>
+      recordAudit(admin.id, "UPDATE_PRODUCT", "product", id, {
+        name: result.data.name,
+      })
+    );
     revalidateProducts(result.data.slug);
     revalidatePath(`/admin/products/${id}`);
   } catch (error) {
@@ -184,7 +193,7 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   if (!product) redirect("/admin/products");
 
   await prisma.product.delete({ where: { id } });
-  await recordAudit(admin.id, "DELETE_PRODUCT", "product", id, { name: product.name });
+  after(() => recordAudit(admin.id, "DELETE_PRODUCT", "product", id, { name: product.name }));
   revalidateProducts(product.slug);
   redirect("/admin/products?deleted=1");
 }
@@ -196,7 +205,7 @@ export async function toggleProductAction(formData: FormData): Promise<void> {
   if (!id) redirect("/admin/products");
 
   const product = await prisma.product.update({ where: { id }, data: { isActive: next } });
-  await recordAudit(admin.id, next ? "PUBLISH_PRODUCT" : "UNPUBLISH_PRODUCT", "product", id);
+  after(() => recordAudit(admin.id, next ? "PUBLISH_PRODUCT" : "UNPUBLISH_PRODUCT", "product", id));
   revalidateProducts(product.slug);
   revalidatePath(`/admin/products/${id}`);
   redirect("/admin/products");
@@ -210,7 +219,7 @@ export async function quickStockAction(formData: FormData): Promise<void> {
   if (!id || !Number.isFinite(stock) || stock < 0) redirect("/admin/products");
 
   await prisma.product.update({ where: { id }, data: { stock: Math.floor(stock) } });
-  await recordAudit(admin.id, "UPDATE_STOCK", "product", id, { stock });
+  after(() => recordAudit(admin.id, "UPDATE_STOCK", "product", id, { stock }));
   revalidateProducts();
   redirect("/admin/products?updated=1");
 }

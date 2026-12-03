@@ -81,15 +81,33 @@ export async function getCachedSettings(): Promise<StoreSettings> {
 export async function saveSettings(input: StoreSettings): Promise<void> {
   const entries = Object.entries(input) as [keyof StoreSettings, StoreSettings[keyof StoreSettings]][];
 
-  await prisma.$transaction(
-    entries.map(([key, value]) =>
-      prisma.setting.upsert({
-        where: { key },
-        create: { key, value: value as Prisma.InputJsonValue },
-        update: { value: value as Prisma.InputJsonValue },
-      })
-    )
-  );
+  try {
+    await prisma.$transaction(
+      async (tx) => {
+        await Promise.all(
+          entries.map(([key, value]) =>
+            tx.setting.upsert({
+              where: { key },
+              create: { key, value: value as Prisma.InputJsonValue },
+              update: { value: value as Prisma.InputJsonValue },
+            })
+          )
+        );
+      },
+      { timeout: 20_000 }
+    );
+  } catch (txError) {
+    console.warn("[saveSettings] transaction retry with direct upserts:", txError);
+    await Promise.all(
+      entries.map(([key, value]) =>
+        prisma.setting.upsert({
+          where: { key },
+          create: { key, value: value as Prisma.InputJsonValue },
+          update: { value: value as Prisma.InputJsonValue },
+        })
+      )
+    );
+  }
 }
 
 export interface PublicSettings {

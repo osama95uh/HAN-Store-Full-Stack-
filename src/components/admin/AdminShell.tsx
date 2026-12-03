@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import {
   ExternalLink,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   Package,
@@ -18,6 +19,7 @@ import {
 } from "lucide-react";
 import { logoutAction } from "@/app/admin/_actions/auth";
 import type { CurrentAdmin } from "@/lib/auth";
+import { SubmitButton } from "@/components/admin/ButtonBits";
 
 const NAV_ITEMS = [
   { href: "/admin", label: "Dashboard", labelBn: "ড্যাশবোর্ড", icon: LayoutDashboard, ownerOnly: false },
@@ -38,6 +40,7 @@ export function AdminShell({
 }) {
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
+  const [pendingNav, setPendingNav] = React.useState<{ href: string; from: string } | null>(null);
 
   const items = NAV_ITEMS.filter((item) => !item.ownerOnly || admin.role === "OWNER");
 
@@ -67,18 +70,29 @@ export function AdminShell({
         {items.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.href);
+          const navigating =
+            pendingNav?.href === item.href && pendingNav.from === pathname && !active;
           return (
             <Link
               key={item.href}
               href={item.href}
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setOpen(false);
+                if (!active) setPendingNav({ href: item.href, from: pathname });
+              }}
               className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors ${
                 active
                   ? "bg-[#A65E3E] text-white shadow-sm"
-                  : "text-[#5B4B42] hover:bg-[#EFE7DC] hover:text-[#2C221E]"
+                  : navigating
+                    ? "bg-[#EFE7DC] text-[#2C221E]"
+                    : "text-[#5B4B42] hover:bg-[#EFE7DC] hover:text-[#2C221E]"
               }`}
             >
-              <Icon className={`h-[18px] w-[18px] ${active ? "text-white" : "text-[#8A6A52]"}`} />
+              {navigating ? (
+                <Loader2 className="h-[18px] w-[18px] animate-spin text-[#A65E3E]" />
+              ) : (
+                <Icon className={`h-[18px] w-[18px] ${active ? "text-white" : "text-[#8A6A52]"}`} />
+              )}
               <span className="flex-1">{item.label}</span>
               <span
                 className={`text-[10px] ${active ? "text-white/80" : "text-[#A8998C]"}`}
@@ -110,12 +124,12 @@ export function AdminShell({
         </div>
 
         <form action={logoutAction} className="mt-2">
-          <button
-            type="submit"
+          <SubmitButton
+            pendingText="Logging out..."
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#9A3B2C] hover:bg-[#F3E2DC]"
           >
             <LogOut className="h-3.5 w-3.5" /> Logout
-          </button>
+          </SubmitButton>
         </form>
       </div>
     </div>

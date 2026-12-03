@@ -1,6 +1,8 @@
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { AdminRole } from "@prisma/client";
 import { prisma } from "./db";
 import { hashPassword, verifyPassword } from "./password";
@@ -53,7 +55,7 @@ export async function createAdminSession(adminId: string): Promise<void> {
   });
 }
 
-export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
+export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -76,7 +78,7 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
     email: session.admin.email,
     role: session.admin.role,
   };
-}
+});
 
 export async function requireAdmin(): Promise<CurrentAdmin> {
   const admin = await getCurrentAdmin();
@@ -102,13 +104,15 @@ export async function loginAdmin(
     return { ok: false, error: "Email বা password সঠিক নয়।" };
   }
 
-  await prisma.adminUser.update({
-    where: { id: admin.id },
-    data: { lastLoginAt: new Date() },
-  });
+  await Promise.all([
+    prisma.adminUser.update({
+      where: { id: admin.id },
+      data: { lastLoginAt: new Date() },
+    }),
+    createAdminSession(admin.id),
+  ]);
 
-  await createAdminSession(admin.id);
-  await recordAudit(admin.id, "LOGIN", "admin", admin.id);
+  after(() => recordAudit(admin.id, "LOGIN", "admin", admin.id));
   return { ok: true };
 }
 
@@ -132,7 +136,7 @@ export async function setupOwner(input: {
   });
 
   await createAdminSession(admin.id);
-  await recordAudit(admin.id, "SETUP_OWNER", "admin", admin.id);
+  after(() => recordAudit(admin.id, "SETUP_OWNER", "admin", admin.id));
   return { ok: true };
 }
 

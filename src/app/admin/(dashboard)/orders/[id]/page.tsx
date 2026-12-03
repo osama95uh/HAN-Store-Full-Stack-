@@ -24,7 +24,7 @@ import {
   PAYMENT_METHOD_LABELS,
 } from "@/lib/format";
 import { OrderStatusBadge, PaymentStatusBadge } from "@/components/admin/StatusBadge";
-import { ConfirmSubmit } from "@/components/admin/ButtonBits";
+import { ConfirmSubmit, SubmitButton } from "@/components/admin/ButtonBits";
 import {
   deleteOrderAction,
   resendTelegramAction,
@@ -175,12 +175,12 @@ export default async function AdminOrderDetailPage({
                 placeholder="Internal note..."
                 className="w-full rounded-xl border border-[#DDD0BF] bg-white/70 px-3.5 py-2.5 text-sm text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none"
               />
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Saving..."
                 className="rounded-full border border-[#A65E3E] px-4 py-1.5 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
               >
                 Save note
-              </button>
+              </SubmitButton>
             </form>
           </div>
         </div>
@@ -237,12 +237,12 @@ export default async function AdminOrderDetailPage({
                   placeholder="Transaction ID"
                   className="w-full rounded-xl border border-[#DDD0BF] bg-white/70 px-3 py-2 text-xs text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none"
                 />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Updating..."
                   className="w-full rounded-full bg-[#2C221E] px-4 py-2 text-xs font-medium text-white hover:bg-[#3D2B1F]"
                 >
                   Update payment
-                </button>
+                </SubmitButton>
               </form>
             </div>
           </div>
@@ -262,23 +262,23 @@ export default async function AdminOrderDetailPage({
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
+              <SubmitButton
+                pendingText="Updating..."
                 className="w-full rounded-full btn-espresso px-4 py-2 text-xs font-medium"
               >
                 Update status
-              </button>
+              </SubmitButton>
             </form>
 
             <div className="mt-3 space-y-2 border-t border-[#E5D9C8] pt-3">
               <form action={resendTelegramAction}>
                 <input type="hidden" name="id" value={order.id} />
-                <button
-                  type="submit"
+                <SubmitButton
+                  pendingText="Sending..."
                   className="flex w-full items-center justify-center gap-2 rounded-full border border-[#A65E3E] px-4 py-2 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
                 >
                   <Send className="h-3.5 w-3.5" /> Telegram-এ আবার পাঠান
-                </button>
+                </SubmitButton>
               </form>
 
               <p className="text-[10px] text-[#8A7668]">

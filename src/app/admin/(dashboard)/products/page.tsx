@@ -6,7 +6,7 @@ import { getAdminProducts } from "@/lib/products";
 import { getCurrentAdmin } from "@/lib/auth";
 import { formatBDT } from "@/lib/format";
 import { PageHeader } from "@/components/admin/DashboardBits";
-import { ConfirmSubmit } from "@/components/admin/ButtonBits";
+import { ConfirmSubmit, SubmitButton } from "@/components/admin/ButtonBits";
 import { deleteProductAction, toggleProductAction } from "@/app/admin/_actions/products";
 
 export const instant = false;
@@ -163,8 +163,8 @@ export default async function AdminProductsPage({
                         <form action={toggleProductAction}>
                           <input type="hidden" name="id" value={product.id} />
                           <input type="hidden" name="next" value={product.isActive ? "false" : "true"} />
-                          <button
-                            type="submit"
+                          <SubmitButton
+                            pendingText=""
                             title={product.isActive ? "Hide product" : "Publish product"}
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD0BF] text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
                           >
@@ -173,7 +173,7 @@ export default async function AdminProductsPage({
                             ) : (
                               <Eye className="h-3.5 w-3.5" />
                             )}
-                          </button>
+                          </SubmitButton>
                         </form>
 
                         <Link

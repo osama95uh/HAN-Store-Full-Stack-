@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { recordAudit, requireAdmin, requireOwner } from "@/lib/auth";
@@ -59,7 +60,7 @@ export async function updateOrderStatusAction(formData: FormData): Promise<void>
     redirect(`/admin/orders/${id}?error=${encodeURIComponent(message)}`);
   }
 
-  await recordAudit(admin.id, "UPDATE_ORDER_STATUS", "order", id, { status });
+  after(() => recordAudit(admin.id, "UPDATE_ORDER_STATUS", "order", id, { status }));
   refreshOrderPaths(id);
   redirect(`/admin/orders/${id}?updated=status`);
 }
@@ -83,7 +84,7 @@ export async function updatePaymentAction(formData: FormData): Promise<void> {
     },
   });
 
-  await recordAudit(admin.id, "UPDATE_PAYMENT", "order", id, { paymentStatus });
+  after(() => recordAudit(admin.id, "UPDATE_PAYMENT", "order", id, { paymentStatus }));
   refreshOrderPaths(id);
   redirect(`/admin/orders/${id}?updated=payment`);
 }
@@ -94,7 +95,7 @@ export async function updateAdminNoteAction(formData: FormData): Promise<void> {
   const adminNote = String(formData.get("adminNote") || "").slice(0, 2000);
 
   await prisma.order.update({ where: { id }, data: { adminNote: adminNote || null } });
-  await recordAudit(admin.id, "UPDATE_ORDER_NOTE", "order", id);
+  after(() => recordAudit(admin.id, "UPDATE_ORDER_NOTE", "order", id));
   refreshOrderPaths(id);
   redirect(`/admin/orders/${id}?updated=note`);
 }
@@ -106,10 +107,12 @@ export async function resendTelegramAction(formData: FormData): Promise<void> {
   if (!id) redirect("/admin/orders");
 
   const result = await sendOrderNotification(id);
-  await recordAudit(admin.id, "RESEND_TELEGRAM", "order", id, {
-    ok: result.ok,
-    error: result.error,
-  });
+  after(() =>
+    recordAudit(admin.id, "RESEND_TELEGRAM", "order", id, {
+      ok: result.ok,
+      error: result.error,
+    })
+  );
 
   refreshOrderPaths(id);
   redirect(`/admin/orders/${id}?telegram=${result.ok ? "ok" : "fail"}`);
@@ -138,11 +141,13 @@ export async function deleteOrderAction(formData: FormData): Promise<void> {
     await tx.order.delete({ where: { id } });
   });
 
-  await recordAudit(admin.id, "DELETE_ORDER", "order", id, {
-    orderNumber: order.orderNumber,
-    status: order.status,
-    total: order.totalBDT,
-  });
+  after(() =>
+    recordAudit(admin.id, "DELETE_ORDER", "order", id, {
+      orderNumber: order.orderNumber,
+      status: order.status,
+      total: order.totalBDT,
+    })
+  );
 
   refreshOrderPaths(id);
   redirect("/admin/orders?deleted=1");
