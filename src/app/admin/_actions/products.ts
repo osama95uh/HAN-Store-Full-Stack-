@@ -49,6 +49,15 @@ async function readForm(formData: FormData) {
     uploadedImage = await uploadProductImage(file);
   }
 
+  const galleryFileEntries = formData
+    .getAll("galleryFiles")
+    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
+
+  const uploadedGallery =
+    galleryFileEntries.length > 0
+      ? await Promise.all(galleryFileEntries.map((entry) => uploadProductImage(entry)))
+      : [];
+
   const parsed = productInputSchema.safeParse({
     name,
     slug,
@@ -79,9 +88,10 @@ async function readForm(formData: FormData) {
     ? parsed.data.sizes.split(",").map((size) => size.trim()).filter(Boolean)
     : [];
 
-  const gallery = parsed.data.gallery
+  const galleryFromText = parsed.data.gallery
     ? parsed.data.gallery.split(/\r?\n/).map((url) => url.trim()).filter(Boolean)
     : [];
+  const gallery = [...galleryFromText, ...uploadedGallery];
 
   const image = uploadedImage || imageUrl;
 

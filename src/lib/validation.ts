@@ -67,8 +67,8 @@ export const productInputSchema = z.object({
   lowStockAt: z.coerce.number().int().min(0).max(10_000).default(3),
   sizes: z.string().trim().max(500).optional().or(z.literal("")),
   colors: z.string().trim().max(2000).optional().or(z.literal("")),
-  gallery: z.string().trim().max(4000).optional().or(z.literal("")),
-  imageUrl: z.string().trim().max(2000).optional().or(z.literal("")),
+  gallery: z.string().trim().max(50_000_000).optional().or(z.literal("")),
+  imageUrl: z.string().trim().max(10_000_000).optional().or(z.literal("")),
   featured: z.coerce.boolean().default(false),
   isActive: z.coerce.boolean().default(true),
 });

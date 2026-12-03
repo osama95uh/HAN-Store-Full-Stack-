@@ -33,7 +33,7 @@ export default async function AdminCustomerDetailPage({
 
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-serif text-3xl text-[#2C221E]">{customer.name}</h1>
+          <h1 className="font-serif text-2xl text-[#2C221E] sm:text-3xl">{customer.name}</h1>
           <p className="mt-1 text-xs text-[#8A7668]">
             যোগ হয়েছে {formatDate(customer.createdAt)} · শেষ অর্ডার {formatDate(customer.lastOrderAt)}
           </p>
@@ -42,19 +42,19 @@ export default async function AdminCustomerDetailPage({
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="font-serif text-xl text-[#2C221E]">Contact</h2>
             <div className="mt-3 space-y-2.5 text-xs text-[#5B4B42]">
               <p className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-[#8A6A52]" />
+                <Phone className="h-3.5 w-3.5 shrink-0 text-[#8A6A52]" />
                 <a href={`tel:${customer.phone}`} className="font-mono hover:text-[#A65E3E]">
                   {customer.phone}
                 </a>
               </p>
               {customer.email && (
                 <p className="flex items-center gap-2">
-                  <Mail className="h-3.5 w-3.5 text-[#8A6A52]" />
-                  <a href={`mailto:${customer.email}`} className="hover:text-[#A65E3E]">
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#8A6A52]" />
+                  <a href={`mailto:${customer.email}`} className="break-all hover:text-[#A65E3E]">
                     {customer.email}
                   </a>
                 </p>
@@ -73,7 +73,7 @@ export default async function AdminCustomerDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="font-serif text-xl text-[#2C221E]">Summary</h2>
             <div className="mt-3 space-y-2 text-xs">
               <div className="flex items-center justify-between rounded-xl bg-[#EFE7DC] px-3.5 py-2.5">
@@ -92,7 +92,7 @@ export default async function AdminCustomerDetailPage({
 
         <div className="xl:col-span-2">
           <div className="overflow-hidden rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0]">
-            <div className="flex items-center gap-2 border-b border-[#E5D9C8] px-5 py-4">
+            <div className="flex items-center gap-2 border-b border-[#E5D9C8] px-4 py-3.5 sm:px-5 sm:py-4">
               <ShoppingBag className="h-4 w-4 text-[#8A6A52]" />
               <h2 className="font-serif text-xl text-[#2C221E]">Order history</h2>
             </div>
@@ -105,7 +105,7 @@ export default async function AdminCustomerDetailPage({
                   <Link
                     key={order.id}
                     href={`/admin/orders/${order.id}`}
-                    className="flex flex-wrap items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[#F5EEE4]"
+                    className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-[#F5EEE4] sm:flex-row sm:items-center sm:gap-3 sm:px-5"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="font-mono text-xs font-semibold text-[#A65E3E]">
@@ -116,13 +116,17 @@ export default async function AdminCustomerDetailPage({
                         {order.items.reduce((sum, item) => sum + item.quantity, 0)} items
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <OrderStatusBadge status={order.status} />
-                      <PaymentStatusBadge status={order.paymentStatus} />
-                      <span className="text-sm font-semibold text-[#2C221E]">
-                        {formatBDT(order.totalBDT)}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 text-[#A8998C]" />
+                    <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+                      <div className="flex items-center gap-1.5">
+                        <OrderStatusBadge status={order.status} />
+                        <PaymentStatusBadge status={order.paymentStatus} />
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-sm font-semibold text-[#2C221E]">
+                          {formatBDT(order.totalBDT)}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 text-[#A8998C]" />
+                      </div>
                     </div>
                   </Link>
                 ))}

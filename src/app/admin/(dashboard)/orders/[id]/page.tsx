@@ -60,9 +60,9 @@ export default async function AdminOrderDetailPage({
         <ArrowLeft className="h-3.5 w-3.5" /> All orders
       </Link>
 
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-mono text-2xl font-semibold text-[#2C221E] sm:text-3xl">
               {order.orderNumber}
             </h1>
@@ -76,7 +76,7 @@ export default async function AdminOrderDetailPage({
 
         <Link
           href={`/admin/orders/${order.id}/invoice`}
-          className="inline-flex items-center gap-2 rounded-full border border-[#A65E3E] px-4 py-2 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[#A65E3E] px-4 py-2 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA] sm:w-auto"
         >
           <Printer className="h-3.5 w-3.5" /> Invoice
         </Link>
@@ -106,22 +106,22 @@ export default async function AdminOrderDetailPage({
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
           <div className="overflow-hidden rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0]">
-            <div className="border-b border-[#E5D9C8] px-5 py-4">
+            <div className="border-b border-[#E5D9C8] px-4 py-3.5 sm:px-5 sm:py-4">
               <h2 className="font-serif text-xl text-[#2C221E]">Items</h2>
               <p className="text-[11px] text-[#8A7668]">অর্ডার করা প্রোডাক্ট</p>
             </div>
 
             <div className="divide-y divide-[#F0E7DB]">
               {order.items.map((item) => (
-                <div key={item.id} className="flex items-center gap-3 px-5 py-3.5">
+                <div key={item.id} className="flex items-center gap-3 px-4 py-3 sm:px-5 sm:py-3.5">
                   {item.image ? (
                     <img
                       src={item.image}
                       alt={item.name}
-                      className="h-14 w-14 shrink-0 rounded-xl border border-[#E5D9C8] object-cover"
+                      className="h-12 w-12 shrink-0 rounded-xl border border-[#E5D9C8] object-cover sm:h-14 sm:w-14"
                     />
                   ) : (
-                    <div className="h-14 w-14 shrink-0 rounded-xl bg-[#EFE7DC]" />
+                    <div className="h-12 w-12 shrink-0 rounded-xl bg-[#EFE7DC] sm:h-14 sm:w-14" />
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium text-[#2C221E]">{item.name}</p>
@@ -129,11 +129,11 @@ export default async function AdminOrderDetailPage({
                       Size: {item.size} · Color: {item.color}
                     </p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-xs text-[#5B4B42]">
+                  <div className="shrink-0 text-right">
+                    <p className="text-[11px] text-[#5B4B42] sm:text-xs">
                       {formatBDT(item.unitPriceBDT)} × {item.quantity}
                     </p>
-                    <p className="text-sm font-semibold text-[#2C221E]">
+                    <p className="text-xs font-semibold text-[#2C221E] sm:text-sm">
                       {formatBDT(item.lineTotalBDT)}
                     </p>
                   </div>
@@ -141,7 +141,7 @@ export default async function AdminOrderDetailPage({
               ))}
             </div>
 
-            <div className="space-y-2 border-t border-[#E5D9C8] bg-[#F5EFE6]/60 px-5 py-4 text-sm">
+            <div className="space-y-2 border-t border-[#E5D9C8] bg-[#F5EFE6]/60 px-4 py-3.5 text-sm sm:px-5 sm:py-4">
               <div className="flex justify-between text-[#5B4B42]">
                 <span>Subtotal</span>
                 <span>{formatBDT(order.subtotalBDT)}</span>
@@ -163,7 +163,7 @@ export default async function AdminOrderDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="font-serif text-xl text-[#2C221E]">Admin note</h2>
             <p className="text-[11px] text-[#8A7668]">শুধু অ্যাডমিন দেখবে</p>
             <form action={updateAdminNoteAction} className="mt-3 space-y-2">
@@ -186,14 +186,14 @@ export default async function AdminOrderDetailPage({
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="flex items-center gap-2 font-serif text-xl text-[#2C221E]">
               <User className="h-4 w-4 text-[#8A6A52]" /> Customer
             </h2>
-            <div className="mt-3 space-y-1.5 text-xs text-[#5B4B42]">
+            <div className="mt-3 space-y-1.5 break-words text-xs text-[#5B4B42]">
               <p className="text-sm font-medium text-[#2C221E]">{order.customerName}</p>
               <p>📞 {order.phone}</p>
-              {order.email && <p>✉️ {order.email}</p>}
+              {order.email && <p className="break-all">✉️ {order.email}</p>}
               <p className="leading-relaxed">📍 {order.address}</p>
               <p className="inline-flex items-center gap-1.5 rounded-full bg-[#EFE7DC] px-2.5 py-1 text-[10px] font-medium text-[#6E5D53]">
                 <Truck className="h-3 w-3" /> {DELIVERY_AREA_LABELS[order.area]}
@@ -206,7 +206,7 @@ export default async function AdminOrderDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="flex items-center gap-2 font-serif text-xl text-[#2C221E]">
               <Wallet className="h-4 w-4 text-[#8A6A52]" /> Payment
             </h2>
@@ -215,7 +215,7 @@ export default async function AdminOrderDetailPage({
                 Method: <b>{PAYMENT_METHOD_LABELS[order.paymentMethod] || order.paymentMethod}</b>
               </p>
               {order.paymentRef && (
-                <p>
+                <p className="break-all">
                   TrxID: <code className="rounded bg-[#EFE7DC] px-1.5 py-0.5">{order.paymentRef}</code>
                 </p>
               )}
@@ -247,7 +247,7 @@ export default async function AdminOrderDetailPage({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="font-serif text-xl text-[#2C221E]">Order status</h2>
             <form action={updateOrderStatusAction} className="mt-3 space-y-2">
               <input type="hidden" name="id" value={order.id} />

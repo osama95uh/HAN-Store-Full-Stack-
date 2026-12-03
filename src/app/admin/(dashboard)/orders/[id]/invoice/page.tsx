@@ -24,7 +24,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-5 flex items-center justify-between print:hidden">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link
           href={`/admin/orders/${order.id}`}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6E5D53] hover:text-[#A65E3E]"
@@ -34,14 +34,14 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
         <PrintButton className="rounded-full btn-espresso px-5 py-2 text-xs font-medium" />
       </div>
 
-      <div className="rounded-2xl border border-[#E5D9C8] bg-white p-8 shadow-sm print:border-0 print:shadow-none">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5D9C8] pb-6">
-          <div>
+      <div className="rounded-2xl border border-[#E5D9C8] bg-white p-4 shadow-sm sm:p-8 print:border-0 print:shadow-none">
+        <div className="flex flex-col items-start justify-between gap-4 border-b border-[#E5D9C8] pb-5 sm:flex-row sm:pb-6">
+          <div className="min-w-0">
             <p className="font-serif text-3xl text-[#2C221E]">H&amp;N</p>
             <p className="text-[10px] uppercase tracking-[0.24em] text-[#8A7668]">
               Hook &amp; Needles
             </p>
-            <div className="mt-3 text-[11px] leading-relaxed text-[#5B4B42]">
+            <div className="mt-3 break-words text-[11px] leading-relaxed text-[#5B4B42]">
               <p>{settings.storeName}</p>
               <p>{settings.address}</p>
               <p>{settings.phone}</p>
@@ -49,9 +49,9 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             </div>
           </div>
 
-          <div className="text-right">
+          <div className="text-left sm:text-right">
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#8A7668]">Invoice</p>
-            <p className="mt-1 font-mono text-lg font-semibold text-[#2C221E]">
+            <p className="mt-1 font-mono text-base font-semibold text-[#2C221E] sm:text-lg">
               {order.orderNumber}
             </p>
             <p className="mt-1 text-[11px] text-[#8A7668]">{formatDate(order.createdAt)}</p>
@@ -66,7 +66,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7668]">
               Bill to
             </p>
-            <div className="mt-1.5 text-xs leading-relaxed text-[#2C221E]">
+            <div className="mt-1.5 break-words text-xs leading-relaxed text-[#2C221E]">
               <p className="font-medium">{order.customerName}</p>
               <p>{order.phone}</p>
               {order.email && <p>{order.email}</p>}
@@ -79,7 +79,7 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
             <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8A7668]">
               Payment
             </p>
-            <div className="mt-1.5 text-xs leading-relaxed text-[#2C221E]">
+            <div className="mt-1.5 break-words text-xs leading-relaxed text-[#2C221E]">
               <p>{PAYMENT_METHOD_LABELS[order.paymentMethod] || order.paymentMethod}</p>
               <p className="text-[#8A7668]">{order.paymentStatus}</p>
               {order.paymentRef && <p className="font-mono text-[11px]">TrxID: {order.paymentRef}</p>}
@@ -87,34 +87,36 @@ export default async function InvoicePage({ params }: { params: Promise<{ id: st
           </div>
         </div>
 
-        <table className="mt-6 w-full text-left text-xs">
-          <thead>
-            <tr className="border-y border-[#E5D9C8] text-[10px] uppercase tracking-wider text-[#8A7668]">
-              <th className="py-2.5 pr-2 font-medium">Item</th>
-              <th className="px-2 py-2.5 font-medium">Variant</th>
-              <th className="px-2 py-2.5 text-center font-medium">Qty</th>
-              <th className="px-2 py-2.5 text-right font-medium">Price</th>
-              <th className="py-2.5 pl-2 text-right font-medium">Total</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#F0E7DB]">
-            {order.items.map((item) => (
-              <tr key={item.id} className="text-[#2C221E]">
-                <td className="py-2.5 pr-2">{item.name}</td>
-                <td className="px-2 py-2.5 text-[11px] text-[#6E5D53]">
-                  {item.size} / {item.color}
-                </td>
-                <td className="px-2 py-2.5 text-center">{item.quantity}</td>
-                <td className="px-2 py-2.5 text-right">{formatBDT(item.unitPriceBDT)}</td>
-                <td className="py-2.5 pl-2 text-right font-medium">
-                  {formatBDT(item.lineTotalBDT)}
-                </td>
+        <div className="mt-6 overflow-x-auto">
+          <table className="w-full min-w-[460px] text-left text-xs">
+            <thead>
+              <tr className="border-y border-[#E5D9C8] text-[10px] uppercase tracking-wider text-[#8A7668]">
+                <th className="py-2.5 pr-2 font-medium">Item</th>
+                <th className="px-2 py-2.5 font-medium">Variant</th>
+                <th className="px-2 py-2.5 text-center font-medium">Qty</th>
+                <th className="px-2 py-2.5 text-right font-medium">Price</th>
+                <th className="py-2.5 pl-2 text-right font-medium">Total</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-[#F0E7DB]">
+              {order.items.map((item) => (
+                <tr key={item.id} className="text-[#2C221E]">
+                  <td className="py-2.5 pr-2">{item.name}</td>
+                  <td className="px-2 py-2.5 text-[11px] text-[#6E5D53]">
+                    {item.size} / {item.color}
+                  </td>
+                  <td className="px-2 py-2.5 text-center">{item.quantity}</td>
+                  <td className="px-2 py-2.5 text-right">{formatBDT(item.unitPriceBDT)}</td>
+                  <td className="py-2.5 pl-2 text-right font-medium">
+                    {formatBDT(item.lineTotalBDT)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
-        <div className="mt-4 ml-auto max-w-xs space-y-1.5 text-xs">
+        <div className="mt-4 w-full space-y-1.5 text-xs sm:ml-auto sm:max-w-xs">
           <div className="flex justify-between text-[#5B4B42]">
             <span>Subtotal</span>
             <span>{formatBDT(order.subtotalBDT)}</span>

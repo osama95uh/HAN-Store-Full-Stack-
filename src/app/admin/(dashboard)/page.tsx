@@ -38,7 +38,7 @@ export default async function AdminDashboardPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         <StatCard
           label="Today's Orders"
           value={stats.todayOrders}
@@ -127,18 +127,18 @@ export default async function AdminDashboardPage() {
                 <Link
                   key={order.id}
                   href={`/admin/orders/${order.id}`}
-                  className="flex flex-wrap items-center gap-3 px-5 py-3.5 transition-colors hover:bg-[#F3ECE2]"
+                  className="flex flex-col gap-2 px-4 py-3.5 transition-colors hover:bg-[#F3ECE2] sm:flex-row sm:items-center sm:gap-3 sm:px-5"
                 >
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-[#2C221E]">{order.customerName}</p>
+                    <p className="truncate text-sm font-medium text-[#2C221E]">{order.customerName}</p>
                     <p className="text-[11px] text-[#8A7668]">
                       {order.orderNumber} · {formatDate(order.createdAt)} · {order.items.length} items
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <OrderStatusBadge status={order.status} />
                     <PaymentStatusBadge status={order.paymentStatus} />
-                    <span className="text-sm font-semibold text-[#2C221E]">
+                    <span className="ml-auto text-sm font-semibold text-[#2C221E] sm:ml-0">
                       {formatBDT(order.totalBDT)}
                     </span>
                   </div>

@@ -11,10 +11,10 @@ export function PageHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 className="font-serif text-3xl text-[#2C221E] sm:text-[2rem]">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-[#6E5D53]">{subtitle}</p>}
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+      <div className="min-w-0">
+        <h1 className="font-serif text-2xl text-[#2C221E] sm:text-[2rem]">{title}</h1>
+        {subtitle && <p className="mt-1 text-xs text-[#6E5D53] sm:text-sm">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -42,17 +42,17 @@ export function StatCard({
   };
 
   return (
-    <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 shadow-[0_8px_24px_-18px_rgba(61,43,31,0.35)] sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-[#8A7668]">
+    <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-3.5 shadow-[0_8px_24px_-18px_rgba(61,43,31,0.35)] sm:p-5">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-medium uppercase tracking-[0.12em] text-[#8A7668] sm:text-[11px]">
             {label}
           </p>
-          <p className="mt-2 font-serif text-2xl text-[#2C221E] sm:text-3xl">{value}</p>
-          {hint && <p className="mt-1 text-[11px] text-[#8A7668]">{hint}</p>}
+          <p className="mt-1.5 font-serif text-xl text-[#2C221E] sm:mt-2 sm:text-3xl">{value}</p>
+          {hint && <p className="mt-1 truncate text-[10px] text-[#8A7668] sm:text-[11px]">{hint}</p>}
         </div>
-        <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${accents[accent]}`}>
-          <Icon className="h-5 w-5" />
+        <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10 ${accents[accent]}`}>
+          <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
         </span>
       </div>
     </div>
@@ -78,12 +78,12 @@ export function SalesChart({
         </span>
       </div>
 
-      <div className="mt-5 flex h-40 items-end gap-2 sm:gap-3">
+      <div className="mt-5 flex h-36 items-end gap-1.5 sm:h-40 sm:gap-3">
         {series.map((item) => {
           const height = Math.max(4, Math.round((item.total / max) * 100));
           const day = new Date(`${item.date}T00:00:00+06:00`);
           return (
-            <div key={item.date} className="group flex flex-1 flex-col items-center gap-2">
+            <div key={item.date} className="group flex min-w-0 flex-1 flex-col items-center gap-1.5 sm:gap-2">
               <div className="relative flex w-full flex-1 items-end">
                 <div
                   className="w-full rounded-t-lg bg-gradient-to-t from-[#A65E3E] to-[#D49B7F] transition-all group-hover:from-[#8D4C30]"
@@ -91,7 +91,7 @@ export function SalesChart({
                   title={`${item.orders} orders — ৳ ${item.total.toLocaleString("en-IN")}`}
                 />
               </div>
-              <span className="text-[10px] text-[#8A7668]">
+              <span className="truncate text-[9px] text-[#8A7668] sm:text-[10px]">
                 {new Intl.DateTimeFormat("en-GB", { day: "2-digit", month: "short" }).format(day)}
               </span>
             </div>

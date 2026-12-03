@@ -3,7 +3,19 @@
 import React from "react";
 import Link from "next/link";
 import { useActionState } from "react";
-import { AlertCircle, ArrowLeft, ImagePlus, Loader2, Save } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  ImagePlus,
+  Images,
+  Link2,
+  Loader2,
+  Save,
+  Star,
+  X,
+} from "lucide-react";
 import type { ProductFormState } from "@/app/admin/_actions/products";
 
 const CATEGORIES = [
@@ -45,6 +57,78 @@ export interface ProductFormValues {
   isActive?: boolean;
 }
 
+/** Resize oversized phone photos cleanly so uploads stay fast and lightweight. */
+async function optimizeImageFile(file: File): Promise<File> {
+  if (file.size <= 900_000 && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return file;
+  }
+
+  return new Promise((resolve) => {
+    const objectUrl = URL.createObjectURL(file);
+    const img = new window.Image();
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      const maxDim = 1400;
+      let { width, height } = img;
+      if (width > maxDim || height > maxDim) {
+        if (width >= height) {
+          height = Math.round((height * maxDim) / width);
+          width = maxDim;
+        } else {
+          width = Math.round((width * maxDim) / height);
+          height = maxDim;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name.replace(/\.[^.]+$/, "") || "photo";
+          resolve(new File([blob], `${baseName}.jpg`, { type: "image/jpeg" }));
+        },
+        "image/jpeg",
+        0.86
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+    img.src = objectUrl;
+  });
+}
+
+async function uploadFilesToServer(files: File[]): Promise<string[]> {
+  const prepared = await Promise.all(files.map(optimizeImageFile));
+  const body = new FormData();
+  for (const file of prepared) {
+    body.append("files", file);
+  }
+
+  const response = await fetch("/api/admin/upload", {
+    method: "POST",
+    body,
+  });
+
+  const json = (await response.json()) as { ok?: boolean; urls?: string[]; error?: string };
+  if (!response.ok || !json.ok || !json.urls) {
+    throw new Error(json.error || "ছবি upload করা যায়নি।");
+  }
+  return json.urls;
+}
+
 export function ProductForm({
   mode,
   action,
@@ -55,15 +139,101 @@ export function ProductForm({
   initial?: ProductFormValues;
 }) {
   const [state, formAction, pending] = useActionState<ProductFormState, FormData>(action, null);
-  const [preview, setPreview] = React.useState<string>(initial?.image || "");
+  const [mainImage, setMainImage] = React.useState<string>(initial?.image || "");
+  const [galleryImages, setGalleryImages] = React.useState<string[]>(initial?.gallery || []);
+  const [uploadingMain, setUploadingMain] = React.useState(false);
+  const [uploadingGalleryCount, setUploadingGalleryCount] = React.useState(0);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
+  const [showUrlInputs, setShowUrlInputs] = React.useState(false);
+  const [extraUrlDraft, setExtraUrlDraft] = React.useState("");
 
   const colorsText =
     initial?.colors && initial.colors.length > 0
       ? initial.colors.map((color) => `${color.name} | ${color.hex}`).join("\n")
       : "";
 
+  const isUploading = uploadingMain || uploadingGalleryCount > 0;
+
+  const handleMainPick = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadError(null);
+    setUploadingMain(true);
+    try {
+      const [url] = await uploadFilesToServer([file]);
+      if (url) setMainImage(url);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "মূল ছবি upload ব্যর্থ হয়েছে।");
+    } finally {
+      setUploadingMain(false);
+    }
+  };
+
+  const handleGalleryPick = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files || []);
+    event.target.value = "";
+    if (picked.length === 0) return;
+
+    setUploadError(null);
+    setUploadingGalleryCount((count) => count + picked.length);
+    try {
+      const urls = await uploadFilesToServer(picked);
+      if (!mainImage && urls.length > 0) {
+        setMainImage(urls[0]);
+        if (urls.length > 1) {
+          setGalleryImages((prev) => [...prev, ...urls.slice(1)]);
+        }
+      } else {
+        setGalleryImages((prev) => [...prev, ...urls]);
+      }
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "অতিরিক্ত ছবি upload ব্যর্থ হয়েছে।");
+    } finally {
+      setUploadingGalleryCount((count) => Math.max(0, count - picked.length));
+    }
+  };
+
+  const removeGalleryImage = (index: number) => {
+    setGalleryImages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const makeMainFromGallery = (index: number) => {
+    const selected = galleryImages[index];
+    if (!selected) return;
+    setGalleryImages((prev) => {
+      const next = prev.filter((_, i) => i !== index);
+      if (mainImage) next.unshift(mainImage);
+      return next;
+    });
+    setMainImage(selected);
+  };
+
+  const moveGalleryImage = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    if (target < 0 || target >= galleryImages.length) return;
+    setGalleryImages((prev) => {
+      const next = [...prev];
+      const [item] = next.splice(index, 1);
+      next.splice(target, 0, item);
+      return next;
+    });
+  };
+
+  const addGalleryUrl = () => {
+    const url = extraUrlDraft.trim();
+    if (!url) return;
+    if (!mainImage) {
+      setMainImage(url);
+    } else {
+      setGalleryImages((prev) => [...prev, url]);
+    }
+    setExtraUrlDraft("");
+  };
+
   const inputClass =
-    "w-full rounded-xl border border-[#DDD0BF] bg-white/70 px-3.5 py-2.5 text-sm text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none";
+    "w-full rounded-xl border border-[#DDD0BF] bg-white/75 px-3.5 py-2.5 text-sm text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none";
   const labelClass = "mb-1.5 block text-xs font-medium text-[#2C221E]";
   const hintClass = "mt-1 text-[11px] text-[#8A7668]";
 
@@ -77,19 +247,21 @@ export function ProductForm({
       </Link>
 
       <div className="mb-5">
-        <h1 className="font-serif text-3xl text-[#2C221E]">
+        <h1 className="font-serif text-2xl sm:text-3xl text-[#2C221E]">
           {mode === "create" ? "নতুন প্রোডাক্ট" : "প্রোডাক্ট এডিট"}
         </h1>
-        <p className="mt-1 text-sm text-[#6E5D53]">
-          ছবি, দাম, স্টক ও ভ্যারিয়েন্ট ঠিক করে সেভ করুন।
+        <p className="mt-1 text-xs sm:text-sm text-[#6E5D53]">
+          গ্যালারি থেকে মূল ছবি ও একাধিক অতিরিক্ত ছবি বেছে নিয়ে সেভ করুন।
         </p>
       </div>
 
       <form action={formAction} className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {initial?.id && <input type="hidden" name="id" value={initial.id} />}
+        <input type="hidden" name="imageUrl" value={mainImage} />
+        <input type="hidden" name="gallery" value={galleryImages.join("\n")} />
 
         <div className="space-y-4 xl:col-span-2">
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="mb-4 font-serif text-xl text-[#2C221E]">Basic info</h2>
 
             <div className="space-y-4">
@@ -178,7 +350,7 @@ export function ProductForm({
                 <textarea
                   id="description"
                   name="description"
-                  rows={5}
+                  rows={4}
                   defaultValue={initial?.description || ""}
                   placeholder="প্রোডাক্টের বর্ণনা..."
                   className={inputClass}
@@ -187,8 +359,8 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
-            <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Pricing & stock</h2>
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
+            <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Pricing &amp; stock</h2>
             <p className="mb-4 text-[11px] text-[#8A7668]">দাম টাকায় দিন, ডলার শুধু দেখানোর জন্য।</p>
 
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -248,8 +420,8 @@ export function ProductForm({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
-            <h2 className="mb-4 font-serif text-xl text-[#2C221E]">Variants & gallery</h2>
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
+            <h2 className="mb-4 font-serif text-xl text-[#2C221E]">Variants</h2>
 
             <div className="space-y-4">
               <div>
@@ -280,78 +452,236 @@ export function ProductForm({
                 />
                 <p className={hintClass}>প্রতি লাইনে একটি: নাম | hex কোড</p>
               </div>
-
-              <div>
-                <label htmlFor="gallery" className={labelClass}>
-                  Gallery URLs
-                </label>
-                <textarea
-                  id="gallery"
-                  name="gallery"
-                  rows={3}
-                  defaultValue={(initial?.gallery || []).join("\n")}
-                  placeholder="প্রতি লাইনে একটি ছবির URL"
-                  className={inputClass}
-                />
-                <p className={hintClass}>প্রোডাক্টের মূল ছবি আলাদা; এগুলো অতিরিক্ত ছবি।</p>
-              </div>
             </div>
           </div>
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
-            <h2 className="mb-3 font-serif text-xl text-[#2C221E]">Product image</h2>
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div>
+                <h2 className="font-serif text-xl text-[#2C221E]">Product photos</h2>
+                <p className="text-[11px] text-[#8A7668]">
+                  গ্যালারি থেকে মূল ও একাধিক অতিরিক্ত ছবি দিন
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowUrlInputs((value) => !value)}
+                className="inline-flex items-center gap-1 rounded-full border border-[#DDD0BF] px-2.5 py-1 text-[10px] font-medium text-[#6E5D53] hover:border-[#A65E3E] hover:text-[#A65E3E]"
+              >
+                <Link2 className="h-3 w-3" /> {showUrlInputs ? "Hide URL" : "URL"}
+              </button>
+            </div>
 
-            <div className="relative mb-3 aspect-square w-full overflow-hidden rounded-2xl border border-[#DDD0BF] bg-[#EFE7DC]">
-              {preview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={preview} alt="Product preview" className="h-full w-full object-cover" />
+            <p className={labelClass}>মূল ছবি (Main photo) *</p>
+            <div className="relative mb-2.5 aspect-square w-full max-w-[260px] mx-auto sm:max-w-none overflow-hidden rounded-2xl border border-[#DDD0BF] bg-[#EFE7DC]">
+              {mainImage ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={mainImage}
+                    alt="Main product preview"
+                    className="h-full w-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setMainImage("")}
+                    aria-label="Remove main photo"
+                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-[#2C221E]/80 text-white shadow hover:bg-[#9A3B2C]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                  <span className="absolute left-2 top-2 rounded-full bg-[#2C221E]/80 px-2.5 py-0.5 text-[10px] font-medium text-white">
+                    Main
+                  </span>
+                </>
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-[#A8998C]">
-                  <ImagePlus className="h-8 w-8" />
-                  <span className="text-[11px]">No image yet</span>
+                <label
+                  htmlFor="mainPhotoInput"
+                  className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-2 text-[#8A7668] hover:text-[#A65E3E]"
+                >
+                  {uploadingMain ? (
+                    <Loader2 className="h-8 w-8 animate-spin text-[#A65E3E]" />
+                  ) : (
+                    <ImagePlus className="h-8 w-8" />
+                  )}
+                  <span className="text-xs font-medium">
+                    {uploadingMain ? "Uploading..." : "গ্যালারি থেকে মূল ছবি বাছুন"}
+                  </span>
+                </label>
+              )}
+
+              {uploadingMain && mainImage && (
+                <div className="absolute inset-0 flex items-center justify-center bg-[#FAF6F0]/75">
+                  <Loader2 className="h-7 w-7 animate-spin text-[#A65E3E]" />
                 </div>
               )}
             </div>
 
             <label
-              htmlFor="imageFile"
-              className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#A65E3E] px-4 py-2 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
+              htmlFor="mainPhotoInput"
+              className="flex cursor-pointer items-center justify-center gap-2 rounded-full border border-[#A65E3E] bg-white/60 px-4 py-2.5 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
             >
-              <ImagePlus className="h-3.5 w-3.5" /> ছবি upload করুন
+              {uploadingMain ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <ImagePlus className="h-3.5 w-3.5" />
+              )}
+              {uploadingMain
+                ? "মূল ছবি upload হচ্ছে..."
+                : mainImage
+                  ? "মূল ছবি বদলান (Gallery)"
+                  : "গ্যালারি থেকে মূল ছবি দিন"}
             </label>
             <input
-              id="imageFile"
-              name="imageFile"
+              id="mainPhotoInput"
               type="file"
-              accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+              accept="image/*"
               className="sr-only"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file) setPreview(URL.createObjectURL(file));
-              }}
+              onChange={handleMainPick}
             />
-            <p className={hintClass}>JPG/PNG/WEBP, সর্বোচ্চ ৫ MB। Supabase Storage-এ যাবে।</p>
 
-            <div className="mt-3">
-              <label htmlFor="imageUrl" className={labelClass}>
-                অথবা Image URL
+            <div className="mt-5 border-t border-[#E5D9C8] pt-4">
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-medium text-[#2C221E]">
+                  অতিরিক্ত ছবি ({galleryImages.length})
+                </p>
+                <span className="text-[10px] text-[#8A7668]">একসাথে একাধিক সিলেক্ট করা যাবে</span>
+              </div>
+
+              <label
+                htmlFor="galleryPhotosInput"
+                className="flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-[#D3C2AE] bg-white/50 px-4 py-4 text-center transition-colors hover:border-[#A65E3E] hover:bg-[#F3E3DA]/40"
+              >
+                {uploadingGalleryCount > 0 ? (
+                  <Loader2 className="h-5 w-5 animate-spin text-[#A65E3E]" />
+                ) : (
+                  <Images className="h-5 w-5 text-[#A65E3E]" />
+                )}
+                <span className="text-xs font-medium text-[#2C221E]">
+                  {uploadingGalleryCount > 0
+                    ? `${uploadingGalleryCount}টি ছবি upload হচ্ছে...`
+                    : "গ্যালারি থেকে একাধিক ছবি যোগ করুন"}
+                </span>
+                <span className="text-[10px] text-[#8A7668]">
+                  এক ক্লিকে ১টি বা একাধিক ছবি সিলেক্ট করুন
+                </span>
               </label>
               <input
-                id="imageUrl"
-                name="imageUrl"
-                defaultValue={initial?.image || ""}
-                placeholder="https://..."
-                className={inputClass}
-                onChange={(event) => {
-                  if (event.target.value) setPreview(event.target.value);
-                }}
+                id="galleryPhotosInput"
+                type="file"
+                accept="image/*"
+                multiple
+                className="sr-only"
+                onChange={handleGalleryPick}
               />
+
+              {galleryImages.length > 0 && (
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  {galleryImages.map((url, index) => (
+                    <div
+                      key={`${url.slice(0, 40)}-${index}`}
+                      className="group relative aspect-square overflow-hidden rounded-xl border border-[#DDD0BF] bg-[#EFE7DC]"
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={url}
+                        alt={`Gallery photo ${index + 1}`}
+                        className="h-full w-full object-cover"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() => removeGalleryImage(index)}
+                        aria-label="Remove photo"
+                        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[#2C221E]/85 text-white shadow hover:bg-[#9A3B2C]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => makeMainFromGallery(index)}
+                        title="মূল ছবি হিসেবে সেট করুন"
+                        className="absolute bottom-1 left-1 inline-flex items-center gap-0.5 rounded-full bg-[#2C221E]/80 px-1.5 py-0.5 text-[9px] font-medium text-white hover:bg-[#A65E3E]"
+                      >
+                        <Star className="h-2.5 w-2.5" /> Main
+                      </button>
+
+                      {galleryImages.length > 1 && (
+                        <div className="absolute bottom-1 right-1 flex items-center gap-0.5">
+                          {index > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryImage(index, -1)}
+                              aria-label="Move left"
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C221E]/75 text-white"
+                            >
+                              <ChevronLeft className="h-3 w-3" />
+                            </button>
+                          )}
+                          {index < galleryImages.length - 1 && (
+                            <button
+                              type="button"
+                              onClick={() => moveGalleryImage(index, 1)}
+                              aria-label="Move right"
+                              className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2C221E]/75 text-white"
+                            >
+                              <ChevronRight className="h-3 w-3" />
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+
+            {showUrlInputs && (
+              <div className="mt-4 space-y-2 border-t border-[#E5D9C8] pt-3">
+                <label htmlFor="manualMainUrl" className={labelClass}>
+                  Main image URL (ঐচ্ছিক)
+                </label>
+                <input
+                  id="manualMainUrl"
+                  value={mainImage.startsWith("data:") ? "" : mainImage}
+                  onChange={(event) => setMainImage(event.target.value)}
+                  placeholder="https://..."
+                  className={inputClass}
+                />
+                <label htmlFor="extraUrlDraft" className={labelClass}>
+                  অতিরিক্ত ছবির URL যোগ করুন
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    id="extraUrlDraft"
+                    value={extraUrlDraft}
+                    onChange={(event) => setExtraUrlDraft(event.target.value)}
+                    placeholder="https://..."
+                    className={inputClass}
+                  />
+                  <button
+                    type="button"
+                    onClick={addGalleryUrl}
+                    className="shrink-0 rounded-xl border border-[#A65E3E] px-3 py-2 text-xs font-medium text-[#A65E3E] hover:bg-[#F3E3DA]"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {uploadError && (
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#E7C3BA] bg-[#FBEDEA] px-3 py-2 text-xs text-[#9A3B2C]">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>{uploadError}</span>
+              </div>
+            )}
           </div>
 
-          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+          <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
             <h2 className="mb-3 font-serif text-xl text-[#2C221E]">Display</h2>
 
             <div className="space-y-3">
@@ -404,7 +734,7 @@ export function ProductForm({
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#5B4B42]">
+              <label className="flex items-center gap-2.5 py-0.5 text-xs text-[#5B4B42]">
                 <input
                   type="checkbox"
                   name="featured"
@@ -414,7 +744,7 @@ export function ProductForm({
                 Featured (হোমপেজে দেখাবে)
               </label>
 
-              <label className="flex items-center gap-2 text-xs text-[#5B4B42]">
+              <label className="flex items-center gap-2.5 py-0.5 text-xs text-[#5B4B42]">
                 <input
                   type="checkbox"
                   name="isActive"
@@ -435,11 +765,21 @@ export function ProductForm({
 
           <button
             type="submit"
-            disabled={pending}
-            className="flex w-full items-center justify-center gap-2 rounded-full btn-espresso py-3 text-sm font-medium shadow-md disabled:opacity-60"
+            disabled={pending || isUploading}
+            className="flex w-full items-center justify-center gap-2 rounded-full btn-espresso py-3.5 text-sm font-medium shadow-md disabled:opacity-60"
           >
-            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            {pending ? "Saving..." : mode === "create" ? "Create product" : "Save changes"}
+            {pending || isUploading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Save className="h-4 w-4" />
+            )}
+            {isUploading
+              ? "Uploading photos..."
+              : pending
+                ? "Saving..."
+                : mode === "create"
+                  ? "Create product"
+                  : "Save changes"}
           </button>
         </div>
       </form>

@@ -62,7 +62,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
   return (
     <form action={formAction} className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <div className="space-y-4 xl:col-span-2">
-        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
           <h2 className="mb-4 font-serif text-xl text-[#2C221E]">Store info</h2>
           <div className="space-y-4">
             <div>
@@ -111,13 +111,13 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
           <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Delivery & discount</h2>
           <p className="mb-4 text-[11px] text-[#8A7668]">
             checkout-এ এই চার্জগুলো স্বয়ংক্রিয়ভাবে যোগ হবে।
           </p>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4">
             <div>
               <label htmlFor="deliveryInsideDhaka" className={labelClass}>
                 Inside Dhaka (৳)
@@ -176,7 +176,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
           <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Payment</h2>
           <p className="mb-4 text-[11px] text-[#8A7668]">
             bKash/Nagad নম্বর checkout-এ কাস্টমারকে দেখানো হবে।
@@ -214,7 +214,7 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
       </div>
 
       <div className="space-y-4">
-        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
           <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Telegram</h2>
           <p className="mb-4 text-[11px] text-[#8A7668]">
             নতুন অর্ডার হলে এই গ্রুপ/চ্যানেলে নোটিফিকেশন যাবে।

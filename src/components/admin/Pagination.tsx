@@ -27,7 +27,7 @@ export function Pagination({
   );
 
   return (
-    <div className="mt-4 flex items-center justify-between gap-3">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
       <Link
         href={href(Math.max(1, page - 1))}
         aria-disabled={page <= 1}
@@ -38,7 +38,7 @@ export function Pagination({
         Previous
       </Link>
 
-      <div className="flex items-center gap-1">
+      <div className="flex flex-wrap items-center justify-center gap-1">
         {numbers.map((number, index) => {
           const previous = numbers[index - 1];
           const gap = previous && number - previous > 1;

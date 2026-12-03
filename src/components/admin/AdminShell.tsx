@@ -48,7 +48,7 @@ export function AdminShell({
     href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
 
   const sidebar = (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full flex-col overflow-y-auto">
       <div className="flex items-center justify-between px-5 py-5">
         <Link href="/admin" className="flex flex-col leading-none" onClick={() => setOpen(false)}>
           <span className="font-serif text-2xl text-[#2C221E]">H&amp;N</span>
@@ -166,7 +166,7 @@ export function AdminShell({
           </span>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:p-0">
+        <main className="mx-auto w-full max-w-7xl px-3.5 py-4 sm:px-6 lg:px-8 lg:py-8 print:p-0">
           {children}
         </main>
       </div>

@@ -77,13 +77,13 @@ export default async function AdminUsersPage({
                 key={admin.id}
                 className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#2C221E] text-sm font-semibold text-white">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2C221E] text-sm font-semibold text-white">
                       {admin.name.slice(0, 1).toUpperCase()}
                     </div>
-                    <div>
-                      <p className="text-sm font-medium text-[#2C221E]">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium text-[#2C221E]">
                         {admin.name}
                         {isSelf && (
                           <span className="ml-2 rounded-full bg-[#EFE7DC] px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#6E5D53]">
@@ -91,7 +91,7 @@ export default async function AdminUsersPage({
                           </span>
                         )}
                       </p>
-                      <p className="text-[11px] text-[#8A7668]">{admin.email}</p>
+                      <p className="break-all text-[11px] text-[#8A7668]">{admin.email}</p>
                       <p className="mt-0.5 text-[10px] text-[#A8998C]">
                         শেষ login: {formatDate(admin.lastLoginAt)}
                       </p>
@@ -172,23 +172,23 @@ export default async function AdminUsersPage({
                 {!isSelf && (
                   <form
                     action={resetAdminPasswordAction}
-                    className="mt-2 flex flex-wrap items-center gap-2"
+                    className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center"
                   >
                     <input type="hidden" name="id" value={admin.id} />
-                    <div className="relative min-w-[180px] flex-1">
+                    <div className="relative min-w-0 flex-1">
                       <KeyRound className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#9A8677]" />
                       <input
                         name="password"
                         type="password"
                         minLength={8}
                         required
-                        placeholder=" নতুন password সেট করুন"
-                        className="w-full rounded-lg border border-[#DDD0BF] bg-white/70 py-1.5 pl-8 pr-3 text-[11px] text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none"
+                        placeholder="নতুন password সেট করুন"
+                        className="w-full rounded-lg border border-[#DDD0BF] bg-white/70 py-2 pl-8 pr-3 text-xs text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none sm:py-1.5 sm:text-[11px]"
                       />
                     </div>
                     <SubmitButton
                       pendingText="Resetting..."
-                      className="rounded-full bg-[#2C221E] px-3 py-1.5 text-[11px] font-medium text-white hover:bg-[#3D2B1F]"
+                      className="w-full rounded-full bg-[#2C221E] px-3.5 py-2 text-[11px] font-medium text-white hover:bg-[#3D2B1F] sm:w-auto sm:py-1.5"
                     >
                       Reset password
                     </SubmitButton>
@@ -199,7 +199,7 @@ export default async function AdminUsersPage({
           })}
         </div>
 
-        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-5">
+        <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
           <h2 className="font-serif text-xl text-[#2C221E]">Add new admin</h2>
           <p className="mb-4 text-[11px] text-[#8A7668]">
             OWNER সব কিছু করতে পারে; STAFF অর্ডার ও প্রোডাক্ট ম্যানেজ করতে পারে।

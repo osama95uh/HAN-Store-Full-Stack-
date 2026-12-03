@@ -50,36 +50,38 @@ export default async function AdminProductsPage({
       )}
 
       <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0]">
-        <form className="flex flex-wrap items-center gap-2 border-b border-[#E5D9C8] p-4" method="get">
-          <div className="relative min-w-[200px] flex-1">
+        <form className="flex flex-col gap-2 border-b border-[#E5D9C8] p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:p-4" method="get">
+          <div className="relative flex-1 sm:min-w-[200px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9A8677]" />
             <input
               name="q"
               defaultValue={params.q || ""}
               placeholder="নাম, slug বা ক্যাটাগরি..."
-              className="w-full rounded-xl border border-[#DDD0BF] bg-white/70 py-2 pl-9 pr-3 text-sm text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none"
+              className="w-full rounded-xl border border-[#DDD0BF] bg-white/70 py-2.5 pl-9 pr-3 text-sm text-[#2C221E] placeholder-[#B3A496] focus:border-[#A65E3E] focus:outline-none sm:py-2"
             />
           </div>
 
-          <select
-            name="active"
-            defaultValue={params.active || "all"}
-            className="rounded-xl border border-[#DDD0BF] bg-white/70 px-3 py-2 text-sm text-[#2C221E] focus:border-[#A65E3E] focus:outline-none"
-          >
-            <option value="all">সব</option>
-            <option value="active">Active</option>
-            <option value="inactive">Hidden</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <select
+              name="active"
+              defaultValue={params.active || "all"}
+              className="min-w-0 flex-1 rounded-xl border border-[#DDD0BF] bg-white/70 px-3 py-2.5 text-sm text-[#2C221E] focus:border-[#A65E3E] focus:outline-none sm:flex-none sm:py-2"
+            >
+              <option value="all">সব</option>
+              <option value="active">Active</option>
+              <option value="inactive">Hidden</option>
+            </select>
 
-          <button type="submit" className="rounded-full btn-espresso px-5 py-2 text-xs font-medium">
-            Filter
-          </button>
+            <button type="submit" className="shrink-0 rounded-full btn-espresso px-5 py-2.5 text-xs font-medium sm:py-2">
+              Filter
+            </button>
 
-          {(params.q || params.active) && (
-            <Link href="/admin/products" className="text-xs text-[#8A7668] underline">
-              Reset
-            </Link>
-          )}
+            {(params.q || params.active) && (
+              <Link href="/admin/products" className="shrink-0 text-xs text-[#8A7668] underline">
+                Reset
+              </Link>
+            )}
+          </div>
         </form>
 
         {products.length === 0 ? (
@@ -89,119 +91,221 @@ export default async function AdminProductsPage({
             <p className="mt-1 text-xs text-[#8A7668]">নতুন প্রোডাক্ট যোগ করে শুরু করুন।</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#E5D9C8] text-[10px] uppercase tracking-wider text-[#8A7668]">
-                  <th className="px-4 py-3 font-medium">Product</th>
-                  <th className="px-4 py-3 font-medium">Category</th>
-                  <th className="px-4 py-3 font-medium">Price</th>
-                  <th className="px-4 py-3 font-medium">Stock</th>
-                  <th className="px-4 py-3 font-medium">Status</th>
-                  <th className="px-4 py-3 text-right font-medium">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F0E7DB]">
-                {products.map((product) => (
-                  <tr key={product.id} className="transition-colors hover:bg-[#F5EEE4]">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        {product.image ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            className="h-11 w-11 shrink-0 rounded-xl border border-[#E5D9C8] object-cover"
-                          />
+          <>
+            {/* Mobile Card List */}
+            <div className="divide-y divide-[#F0E7DB] md:hidden">
+              {products.map((product) => (
+                <div key={product.id} className="p-3.5">
+                  <div className="flex items-start gap-3">
+                    <Link href={`/admin/products/${product.id}`} className="shrink-0">
+                      {product.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={product.image}
+                          alt={product.name}
+                          className="h-14 w-14 rounded-xl border border-[#E5D9C8] object-cover"
+                        />
+                      ) : (
+                        <div className="h-14 w-14 rounded-xl bg-[#EFE7DC]" />
+                      )}
+                    </Link>
+
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/admin/products/${product.id}`}
+                        className="block truncate text-sm font-medium text-[#2C221E]"
+                      >
+                        {product.name}
+                      </Link>
+                      <p className="truncate text-[11px] text-[#8A7668]">
+                        {product.category} · {product.collectionGroup}
+                      </p>
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-xs font-semibold text-[#2C221E]">
+                          {formatBDT(product.priceBDT)}
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            product.stock === 0
+                              ? "bg-[#FBEDEA] text-[#9A3B2C]"
+                              : product.stock <= product.lowStockAt
+                                ? "bg-[#FBF1DC] text-[#8A5A12]"
+                                : "bg-[#EBF5EE] text-[#2F6B3D]"
+                          }`}
+                        >
+                          {product.stock} pcs
+                        </span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            product.isActive
+                              ? "bg-[#EBF5EE] text-[#2F6B3D]"
+                              : "bg-[#F2EFEB] text-[#5B4B42]"
+                          }`}
+                        >
+                          {product.isActive ? "Active" : "Hidden"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-3 flex items-center gap-2 border-t border-[#F0E7DB] pt-2.5">
+                    <Link
+                      href={`/admin/products/${product.id}`}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#DDD0BF] bg-white/60 px-3 py-2 text-xs font-medium text-[#2C221E] hover:border-[#A65E3E]"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit
+                    </Link>
+
+                    <form action={toggleProductAction} className="flex-1">
+                      <input type="hidden" name="id" value={product.id} />
+                      <input type="hidden" name="next" value={product.isActive ? "false" : "true"} />
+                      <SubmitButton
+                        pendingText="..."
+                        className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#DDD0BF] bg-white/60 px-3 py-2 text-xs font-medium text-[#5B4B42] hover:border-[#A65E3E]"
+                      >
+                        {product.isActive ? (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" /> Hide
+                          </>
                         ) : (
-                          <div className="h-11 w-11 shrink-0 rounded-xl bg-[#EFE7DC]" />
+                          <>
+                            <Eye className="h-3.5 w-3.5" /> Show
+                          </>
                         )}
-                        <div className="min-w-0">
+                      </SubmitButton>
+                    </form>
+
+                    {admin?.role === "OWNER" && (
+                      <form action={deleteProductAction}>
+                        <input type="hidden" name="id" value={product.id} />
+                        <ConfirmSubmit
+                          message={`"${product.name}" ডিলিট করবেন? এটি ফেরানো যাবে না।`}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E9C3BA] text-[#9A3B2C] hover:bg-[#FBEDEA]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </ConfirmSubmit>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop Table */}
+            <div className="hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[780px] text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#E5D9C8] text-[10px] uppercase tracking-wider text-[#8A7668]">
+                    <th className="px-4 py-3 font-medium">Product</th>
+                    <th className="px-4 py-3 font-medium">Category</th>
+                    <th className="px-4 py-3 font-medium">Price</th>
+                    <th className="px-4 py-3 font-medium">Stock</th>
+                    <th className="px-4 py-3 font-medium">Status</th>
+                    <th className="px-4 py-3 text-right font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#F0E7DB]">
+                  {products.map((product) => (
+                    <tr key={product.id} className="transition-colors hover:bg-[#F5EEE4]">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          {product.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="h-11 w-11 shrink-0 rounded-xl border border-[#E5D9C8] object-cover"
+                            />
+                          ) : (
+                            <div className="h-11 w-11 shrink-0 rounded-xl bg-[#EFE7DC]" />
+                          )}
+                          <div className="min-w-0">
+                            <Link
+                              href={`/admin/products/${product.id}`}
+                              className="block truncate text-xs font-medium text-[#2C221E] hover:text-[#A65E3E]"
+                            >
+                              {product.name}
+                            </Link>
+                            <p className="truncate text-[10px] text-[#8A7668]">/{product.slug}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#5B4B42]">
+                        <p>{product.category}</p>
+                        <p className="text-[10px] text-[#8A7668]">{product.collectionGroup}</p>
+                      </td>
+                      <td className="px-4 py-3 text-xs font-semibold text-[#2C221E]">
+                        {formatBDT(product.priceBDT)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            product.stock === 0
+                              ? "bg-[#FBEDEA] text-[#9A3B2C]"
+                              : product.stock <= product.lowStockAt
+                                ? "bg-[#FBF1DC] text-[#8A5A12]"
+                                : "bg-[#EBF5EE] text-[#2F6B3D]"
+                          }`}
+                        >
+                          {product.stock} pcs
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                            product.isActive
+                              ? "bg-[#EBF5EE] text-[#2F6B3D]"
+                              : "bg-[#F2EFEB] text-[#5B4B42]"
+                          }`}
+                        >
+                          {product.isActive ? "Active" : "Hidden"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-end gap-1.5">
+                          <form action={toggleProductAction}>
+                            <input type="hidden" name="id" value={product.id} />
+                            <input type="hidden" name="next" value={product.isActive ? "false" : "true"} />
+                            <SubmitButton
+                              pendingText=""
+                              title={product.isActive ? "Hide product" : "Publish product"}
+                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD0BF] text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
+                            >
+                              {product.isActive ? (
+                                <EyeOff className="h-3.5 w-3.5" />
+                              ) : (
+                                <Eye className="h-3.5 w-3.5" />
+                              )}
+                            </SubmitButton>
+                          </form>
+
                           <Link
                             href={`/admin/products/${product.id}`}
-                            className="block truncate text-xs font-medium text-[#2C221E] hover:text-[#A65E3E]"
-                          >
-                            {product.name}
-                          </Link>
-                          <p className="truncate text-[10px] text-[#8A7668]">/{product.slug}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-xs text-[#5B4B42]">
-                      <p>{product.category}</p>
-                      <p className="text-[10px] text-[#8A7668]">{product.collectionGroup}</p>
-                    </td>
-                    <td className="px-4 py-3 text-xs font-semibold text-[#2C221E]">
-                      {formatBDT(product.priceBDT)}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          product.stock === 0
-                            ? "bg-[#FBEDEA] text-[#9A3B2C]"
-                            : product.stock <= product.lowStockAt
-                              ? "bg-[#FBF1DC] text-[#8A5A12]"
-                              : "bg-[#EBF5EE] text-[#2F6B3D]"
-                        }`}
-                      >
-                        {product.stock} pcs
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          product.isActive
-                            ? "bg-[#EBF5EE] text-[#2F6B3D]"
-                            : "bg-[#F2EFEB] text-[#5B4B42]"
-                        }`}
-                      >
-                        {product.isActive ? "Active" : "Hidden"}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-end gap-1.5">
-                        <form action={toggleProductAction}>
-                          <input type="hidden" name="id" value={product.id} />
-                          <input type="hidden" name="next" value={product.isActive ? "false" : "true"} />
-                          <SubmitButton
-                            pendingText=""
-                            title={product.isActive ? "Hide product" : "Publish product"}
+                            title="Edit product"
                             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD0BF] text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
                           >
-                            {product.isActive ? (
-                              <EyeOff className="h-3.5 w-3.5" />
-                            ) : (
-                              <Eye className="h-3.5 w-3.5" />
-                            )}
-                          </SubmitButton>
-                        </form>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Link>
 
-                        <Link
-                          href={`/admin/products/${product.id}`}
-                          title="Edit product"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#DDD0BF] text-[#5B4B42] hover:border-[#A65E3E] hover:text-[#A65E3E]"
-                        >
-                          <Pencil className="h-3.5 w-3.5" />
-                        </Link>
-
-                        {admin?.role === "OWNER" && (
-                          <form action={deleteProductAction}>
-                            <input type="hidden" name="id" value={product.id} />
-                            <ConfirmSubmit
-                              message={`"${product.name}" ডিলিট করবেন? এটি ফেরানো যাবে না।`}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E9C3BA] text-[#9A3B2C] hover:bg-[#FBEDEA]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </ConfirmSubmit>
-                          </form>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                          {admin?.role === "OWNER" && (
+                            <form action={deleteProductAction}>
+                              <input type="hidden" name="id" value={product.id} />
+                              <ConfirmSubmit
+                                message={`"${product.name}" ডিলিট করবেন? এটি ফেরানো যাবে না।`}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#E9C3BA] text-[#9A3B2C] hover:bg-[#FBEDEA]"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </ConfirmSubmit>
+                            </form>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
     </div>
