@@ -48,12 +48,25 @@ function asNumber(value: unknown, fallback: number): number {
 }
 
 export async function getSettings(): Promise<StoreSettings> {
-  const rows = await prisma.setting.findMany();
-  const map = new Map(rows.map((row) => [row.key, row.value]));
+  let rows = await prisma.setting.findMany();
+  let map = new Map(rows.map((row) => [row.key, row.value]));
+
+  if (Number(map.get("catalogSyncVersion") ?? 0) < 2) {
+    const { ensureLatestCatalogSynced } = await import("./products");
+    await ensureLatestCatalogSynced();
+    rows = await prisma.setting.findMany();
+    map = new Map(rows.map((row) => [row.key, row.value]));
+  }
+
+  const rawPhone = map.get("phone");
+  const effectivePhone =
+    typeof rawPhone === "string" && rawPhone.trim() === "+880 1700-000000"
+      ? DEFAULT_SETTINGS.phone
+      : asString(rawPhone, DEFAULT_SETTINGS.phone);
 
   return {
     storeName: asString(map.get("storeName"), DEFAULT_SETTINGS.storeName),
-    phone: asString(map.get("phone"), DEFAULT_SETTINGS.phone),
+    phone: effectivePhone,
     email: asString(map.get("email"), DEFAULT_SETTINGS.email),
     address: asString(map.get("address"), DEFAULT_SETTINGS.address),
     facebook: asString(map.get("facebook"), DEFAULT_SETTINGS.facebook),
