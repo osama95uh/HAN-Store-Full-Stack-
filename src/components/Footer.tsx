@@ -9,6 +9,28 @@ export function Footer() {
   const pathname = usePathname();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [social, setSocial] = useState<{ facebook: string; instagram: string }>({
+    facebook: "",
+    instagram: "",
+  });
+
+  React.useEffect(() => {
+    if (pathname === "/" || pathname.startsWith("/admin")) return;
+    let active = true;
+    fetch("/api/store")
+      .then((res) => res.json())
+      .then((json: { ok?: boolean; settings?: { facebook?: string; instagram?: string } }) => {
+        if (!active || !json?.ok || !json.settings) return;
+        setSocial({
+          facebook: json.settings.facebook || "",
+          instagram: json.settings.instagram || "",
+        });
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [pathname]);
 
   if (pathname === "/") {
     return null;
@@ -160,14 +182,18 @@ export function Footer() {
               </h4>
               <div className="mt-3 flex items-center gap-3 text-[#4E4039]">
                 <a
-                  href="#facebook"
+                  href={social.facebook || "#facebook"}
+                  target={social.facebook ? "_blank" : undefined}
+                  rel={social.facebook ? "noopener noreferrer" : undefined}
                   aria-label="Facebook"
                   className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D4C5B3] hover:border-[#A65E3E] hover:text-[#A65E3E] text-xs font-semibold"
                 >
                   f
                 </a>
                 <a
-                  href="#instagram"
+                  href={social.instagram || "#instagram"}
+                  target={social.instagram ? "_blank" : undefined}
+                  rel={social.instagram ? "noopener noreferrer" : undefined}
                   aria-label="Instagram"
                   className="flex h-7 w-7 items-center justify-center rounded-full border border-[#D4C5B3] hover:border-[#A65E3E] hover:text-[#A65E3E] text-xs font-semibold"
                 >

@@ -53,8 +53,9 @@ export async function saveSettingsAction(
   try {
     updateTag("settings");
     revalidatePath("/admin/settings");
-    revalidatePath("/");
+    revalidatePath("/contact");
     revalidatePath("/checkout");
+    revalidatePath("/", "layout");
   } catch (error) {
     console.warn("[saveSettings] cache revalidation warning:", error);
   }

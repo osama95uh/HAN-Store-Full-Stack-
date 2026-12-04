@@ -63,7 +63,10 @@ export function SettingsForm({ initial }: { initial: SettingsFormValues }) {
     <form action={formAction} className="grid grid-cols-1 gap-4 xl:grid-cols-3">
       <div className="space-y-4 xl:col-span-2">
         <div className="rounded-2xl border border-[#E5D9C8] bg-[#FAF6F0] p-4 sm:p-5">
-          <h2 className="mb-4 font-serif text-xl text-[#2C221E]">Store info</h2>
+          <h2 className="mb-1 font-serif text-xl text-[#2C221E]">Store info &amp; Contact page</h2>
+          <p className="mb-4 text-[11px] text-[#8A7668]">
+            এই তথ্যগুলো Contact পেজ, ইনভয়েস ও ফুটারে দেখাবে।
+          </p>
           <div className="space-y-4">
             <div>
               <label htmlFor="storeName" className={labelClass}>

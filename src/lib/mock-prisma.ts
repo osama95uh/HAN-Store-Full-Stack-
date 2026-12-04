@@ -168,7 +168,7 @@ function createInitialStore(): MockStore {
 
   const defaultSettings: Record<string, unknown> = {
     storeName: "H&N — Hook & Needles",
-    phone: "+880 1700-000000",
+    phone: "01882806631",
     email: "hello@hookandneedles.com",
     address: "Dhaka, Bangladesh",
     facebook: "",

@@ -22,7 +22,7 @@ export interface StoreSettings {
 
 export const DEFAULT_SETTINGS: StoreSettings = {
   storeName: "H&N — Hook & Needles",
-  phone: "+880 1700-000000",
+  phone: "01882806631",
   email: "hello@hookandneedles.com",
   address: "Dhaka, Bangladesh",
   facebook: "",
@@ -115,6 +115,8 @@ export interface PublicSettings {
   phone: string;
   email: string;
   address: string;
+  facebook: string;
+  instagram: string;
   deliveryInsideDhaka: number;
   deliveryOutsideDhaka: number;
   freeShippingThreshold: number;
@@ -131,6 +133,8 @@ export async function getPublicSettings(): Promise<PublicSettings> {
     phone: settings.phone,
     email: settings.email,
     address: settings.address,
+    facebook: settings.facebook,
+    instagram: settings.instagram,
     deliveryInsideDhaka: settings.deliveryInsideDhaka,
     deliveryOutsideDhaka: settings.deliveryOutsideDhaka,
     freeShippingThreshold: settings.freeShippingThreshold,
